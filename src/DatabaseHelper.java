@@ -116,10 +116,10 @@ public class DatabaseHelper {
      */
     public static double[] getRouteFares(String source, String destination) {
         String sql = "SELECT fare_day, fare_night, id FROM routes WHERE source = ? AND destination = ?";
-
+        
         try (Connection conn = connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
+            
             pstmt.setString(1, source);
             pstmt.setString(2, destination);
             ResultSet rs = pstmt.executeQuery();
@@ -127,9 +127,9 @@ public class DatabaseHelper {
             if (rs.next()) {
                 // Returns [fare_day, fare_night, route_id]
                 return new double[]{
-                        rs.getDouble("fare_day"),
-                        rs.getDouble("fare_night"),
-                        rs.getDouble("id")
+                    rs.getDouble("fare_day"), 
+                    rs.getDouble("fare_night"),
+                    rs.getDouble("id")
                 };
             }
         } catch (SQLException e) {
@@ -148,7 +148,7 @@ public class DatabaseHelper {
         String sql = "SELECT COUNT(*) FROM bookings WHERE route_id = ? AND travel_type = ?";
         try (Connection conn = connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
+            
             pstmt.setInt(1, routeId);
             pstmt.setString(2, travelType);
             ResultSet rs = pstmt.executeQuery();
@@ -169,7 +169,7 @@ public class DatabaseHelper {
     public static boolean insertBooking(String name, int age, String category, int routeId, String travelType, double finalFare) {
         // Get the next seat number
         int seatNumber = getNextSeatNumber(routeId, travelType);
-
+        
         String sql = "INSERT INTO bookings(passenger_name, age, category, route_id, travel_type, seat_number, final_fare) VALUES(?,?,?,?,?,?,?)";
 
         try (Connection conn = connect();
@@ -182,12 +182,47 @@ public class DatabaseHelper {
             pstmt.setInt(6, seatNumber);
             pstmt.setDouble(7, finalFare);
             pstmt.executeUpdate();
-
+            
             System.out.println("Booking successful for " + name + ", Seat: " + seatNumber);
             return true;
         } catch (SQLException e) {
             System.out.println("Booking failed: " + e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Fetches all bookings with route details for display.
+     */
+    public static List<String[]> getAllBookings() {
+        List<String[]> bookings = new ArrayList<>();
+        // SQL query to join bookings and routes tables
+        String sql = "SELECT b.id, b.passenger_name, b.age, b.category, " +
+                     "r.source, r.destination, b.travel_type, b.seat_number, b.final_fare " +
+                     "FROM bookings b " +
+                     "JOIN routes r ON b.route_id = r.id " +
+                     "ORDER BY b.id DESC"; // Show newest bookings first
+
+        try (Connection conn = connect();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            while (rs.next()) {
+                bookings.add(new String[]{
+                        rs.getString("id"),
+                        rs.getString("passenger_name"),
+                        rs.getString("age"),
+                        rs.getString("category"),
+                        rs.getString("source"),
+                        rs.getString("destination"),
+                        rs.getString("travel_type"),
+                        rs.getString("seat_number"),
+                        String.format("%.2f", rs.getDouble("final_fare")) // Format fare to 2 decimal places
+                });
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return bookings;
     }
 }
