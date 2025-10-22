@@ -32,21 +32,20 @@ public class Dashboard extends JFrame {
         buttonPanel.add(bookTicketButton);
         buttonPanel.add(viewBookingsButton);
         buttonPanel.add(manageRoutesButton);
-
+        
         mainPanel.add(buttonPanel, BorderLayout.CENTER);
-
+        
         // Add action listeners to navigate to other windows
         bookTicketButton.addActionListener(e -> {
             // Open Booking Window
             BookingWindow bookingWindow = new BookingWindow();
             bookingWindow.setVisible(true);
-            // We don't dispose() the dashboard, just open the new window
         });
 
         viewBookingsButton.addActionListener(e -> {
-            // Open View Bookings Window
-            JOptionPane.showMessageDialog(this, "View Bookings Window will open here.");
-            // This is the next window to build!
+             // Open View Bookings Window
+             ViewBookingsWindow viewWindow = new ViewBookingsWindow();
+             viewWindow.setVisible(true);
         });
 
         manageRoutesButton.addActionListener(e -> {
